@@ -18,8 +18,8 @@ from pydicom.dataset import FileDataset
 from tqdm import tqdm
 
 original_cwd = Path.cwd()
-seq_dict: Dict[int, str] = {} # for versions earlier than 3.9
-#seq_dict: dict[int, str] = {}  # for 3.9 or later
+seq_dict: Dict[int, str] = {}  # for versions earlier than 3.9
+# seq_dict: dict[int, str] = {}  # for 3.9 or later
 
 
 def gather_dcm(subjectid=None) -> Path:
@@ -29,7 +29,9 @@ def gather_dcm(subjectid=None) -> Path:
         # May need to change tmp_path to directory where mr is
         subject_path = next(Path("/data8/data").glob(f"*_mr/{subjectid}"), None)
         if not subject_path:
-            raise FileNotFoundError(f"No matching subject path found for: {subjectid}")
+            raise FileNotFoundError(
+                f"No matching subject path found for: {subjectid}"
+            )
     except Exception as e:
         print("Error occured: ", e)
         raise
@@ -40,15 +42,19 @@ def gather_dcm(subjectid=None) -> Path:
             return dicom_dir
 
     raise FileNotFoundError(
-            "No suitable subdirectory (3d_dicom_orig, dummy_3d_dicom, 3d_dicom) found."
-        )
+        "No suitable subdirectory (3d_dicom_orig, dummy_3d_dicom, 3d_dicom) found."
+    )
 
 
 def file_org(file_path: Path) -> None:
-    dcm_data: FileDataset = dcmread(str(file_path))
-    seq_name = str(dcm_data.SeriesDescription)
-    seq_num = int(dcm_data.SeriesNumber)
-    seq_dict[seq_num] = seq_name
+    try:
+        dcm_data: FileDataset = dcmread(str(file_path))
+        seq_name = str(dcm_data.SeriesDescription)
+        seq_num = int(dcm_data.SeriesNumber)
+        seq_dict[seq_num] = seq_name
+    except Exception as e:
+        print("Error occurred: ", e)
+        pass
 
 
 def output(data, subjectid=None, to_csv=None, timer_start=None):
@@ -79,9 +85,15 @@ def output(data, subjectid=None, to_csv=None, timer_start=None):
 
 
 def parse_arguments():
-    parser = argparse.ArgumentParser(description='Output Sequence names from dicom data')
-    parser.add_argument('--csv-file', type=str, nargs="?", help='Output CSV file name')
-    parser.add_argument('subjectid', type=str, nargs="?", help='Subject ID or data tag')
+    parser = argparse.ArgumentParser(
+        description="Output Sequence names from dicom data"
+    )
+    parser.add_argument(
+        "--csv-file", type=str, nargs="?", help="Output CSV file name"
+    )
+    parser.add_argument(
+        "subjectid", type=str, nargs="?", help="Subject ID or data tag"
+    )
     return parser.parse_args()
 
 
@@ -98,9 +110,13 @@ def main():
     with concurrent.futures.ThreadPoolExecutor() as executor:
         for _ in tqdm(executor.map(file_org, dcm_files), total=len(dcm_files)):
             pass
-    output(seq_dict, subjectid=args.subjectid, to_csv=args.csv_file, timer_start=start)
+    output(
+        seq_dict,
+        subjectid=args.subjectid,
+        to_csv=args.csv_file,
+        timer_start=start,
+    )
 
 
 if __name__ == "__main__":
     main()
-
