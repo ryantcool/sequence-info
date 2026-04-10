@@ -1,2 +1,2 @@
-pydicom==3.0.1
-tqdm==4.67.1
+pydicom==3.0.2
+tqdm==4.67.3
