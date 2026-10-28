@@ -1,0 +1,8 @@
+# environment.yml
+name: sequence-info
+channels:
+  - defaults
+dependencies:
+  - python
+  - pydicom
+  - tqdm
