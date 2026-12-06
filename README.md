@@ -12,15 +12,15 @@
 
   >- If you don't want to use conda, just make sure the Python packages listed under **dependencies** in the **environment.yml** file are installed in whichever Python environment you're using and jump straight to the *Run the script* section.
 
-## Clone repo and cd into it
+## Clone the repo and cd into it
 
 - `git clone https://codeberg.org/ryantcool/sequence-info.git && cd sequence-info`
 
-## Create conda env
+## Create the conda env
 
 - `conda create -f ./environment.yml`
 
-## Activate conda env
+## Activate the conda env
 
 - `conda activate sequence-info`
 
